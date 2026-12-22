@@ -23,8 +23,7 @@ int SolveREC(int Ligne, int Colonne){
     if(SolveREC(Ligne+1,Colonne)){return 1;}
     if(SolveREC(Ligne,Colonne-1)){return 1;} 
     if(SolveREC(Ligne,Colonne+1)){return 1;}
-    maze[Ligne][Colonne]=9; 
-    printf("get back!");
+    maze[Ligne][Colonne]=9;
     return 0;
 }
 
@@ -105,7 +104,6 @@ bool SolveITR(){
         else{
             maze[Ligne][Colonne]=9;
             pop(&S);
-            printf("get back!\n");
         }
     }
     while(!isEmpty(&S)){pop(&S);}
@@ -120,9 +118,9 @@ void display(){
         for(j=0; j<m; j++){
             if(i==SLigne && j==SColonne){printf("S");}
             else if(i==ELigne && j==EColonne){printf("E");}
-            else if(maze[i][j]==2){printf("|");}
-            else if(maze[i][j]==1){printf(">");}
-            else{printf("O");}
+            else if(maze[i][j]==2){printf("*");}
+            else if(maze[i][j]==1){printf("1");}
+            else{printf("0");}
         }printf("\n");
     }
 }
@@ -165,31 +163,34 @@ int main(){
     printf("**** THE MAZE ****\n");
     display();
     //LA METHODE 
-    printf("CHOISIR T'AS METHODE D'EXECUTION :\n");
-    printf("1-LA PARTIE RECURSIVE \n");
-    printf("2-LA PARTIE ITERATIVE \n");
-    scanf("%d", &choix);
-    //EXECUTER LA METHODE 
-    if(choix==1){ start = clock();
-        int TIME = SolveREC(SLigne,SColonne); end = clock();
-        if(TIME){
-            printf("PATH FOUND \n");}
-         else{printf("PATH NOT FOUND !\n");}
-        time_taken = (double)(end-start)/CLOCKS_PER_SEC;
-        printf("EXECUTION TIME: %f seconds\n", time_taken);
-        display();
-    }
-    else if(choix==2){ start = clock();
-        int TIME = SolveITR(); end = clock();
-        if(TIME){
-            printf("PATH FOUND \n");}
-        else{printf("PATH NOT FOUND !\n");}
-        time_taken = (double)(end-start)/CLOCKS_PER_SEC;
-        printf("EXECUTION TIME: %f seconds\n", time_taken);
-        display();
-    }
-    else{
+    do{
+     printf("CHOISIR T'AS METHODE D'EXECUTION :\n");
+     printf("1-LA PARTIE RECURSIVE \n");
+     printf("2-LA PARTIE ITERATIVE \n");
+     printf("0 - QUITTER\n");
+     scanf("%d", &choix);
+     //EXECUTER LA METHODE 
+     if(choix==1){ start = clock();
+         int TIME = SolveREC(SLigne,SColonne); end = clock();
+         if(TIME){
+             printf("PATH FOUND \n");}
+          else{printf("PATH NOT FOUND !\n");}
+         time_taken = (double)(end-start)/CLOCKS_PER_SEC;
+         printf("EXECUTION TIME: %f seconds\n", time_taken);
+         display();
+        }
+        else if(choix==2){ start = clock();
+          int TIME = SolveITR(); end = clock();
+          if(TIME){
+             printf("PATH FOUND \n");}
+          else{printf("PATH NOT FOUND !\n");}
+          time_taken = (double)(end-start)/CLOCKS_PER_SEC;
+          printf("EXECUTION TIME: %f seconds\n", time_taken);
+         display();
+        }
+        else if(choix !=0){
         printf("VOTRE  CHOIX INVALIDE !\n");
-    }
+        }
+    }while(choix!=0);
     return 0;
 }
