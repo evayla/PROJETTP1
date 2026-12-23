@@ -89,7 +89,7 @@ bool SolveITR(){
     while(!isEmpty(&S) && !FOUND){
         cur=top(&S); Ligne=cur/m; Colonne=cur%m;
         if(Ligne==ELigne && Colonne==EColonne){
-            printf("EXIT FOUND!\n"); FOUND=true;
+            FOUND = true;
         }
         else if(Depl[Ligne][Colonne]<4){
             D=Depl[Ligne][Colonne];
@@ -130,18 +130,61 @@ int n,m;
 int SLigne,SColonne,ELigne,EColonne;
 int **Depl;
 
+int lireDimen(char message[]){
+    int val, result, c;
+    do{
+        printf("%s",message);
+        result=scanf("%d",&val);
+        if(result!=1){
+            printf("INVALIDE INPUT! TRY AGAIN\n");
+            if(result==EOF){ exit(0); }
+            while((c=getchar())!= '\n' && c!=EOF);
+            val=0;
+        }
+        else if(val<=0){
+            printf("ENTREZ UN NOMBRE POSITIVE , TRY AGAIN.\n");
+        }
+    }while(val<=0);
+    return val;
+}
+void reset(){
+    for(int i=0;i<n;i++){
+        for(int j=0;j<m;j++){
+            if(maze[i][j]!=1){maze[i][j]=0;}
+            Depl[i][j]=0;
+        }
+    }
+}
+void comparer(){
+    int R=100000;
+    for(int methode=1;methode<=2;methode++){
+        double total = 0;
+        clock_t debut_total=clock();
+        for(int r=0;r<R;r++){
+            reset();
+             clock_t debut=clock();
+            if(methode==1){SolveREC(SLigne,SColonne);}
+            else{SolveITR();}
+             clock_t fin=clock();
+             total +=(double)(fin-debut)/CLOCKS_PER_SEC;
+            if(r%1000==0 && (double)(clock()-debut_total)/CLOCKS_PER_SEC>600){
+                printf("TEMPS D'EXECUTION A DEPASSER 10 MINUTES. PROCESSUS TERMINER .\n"); exit(0);
+                reset();
+                return;
+            }
+        }
+        double T=total/R;
+        printf("%s : %.9f second\n",methode==1?"RECURSIVE":"ITERATIVE",T);
+    }   reset();   
+}
 int main(){    
     int choix, i, j;
     char ch;
     clock_t start, end;
     double time_taken;
     //LES DEMONTIONS DE LA MATRICE 
-    do{
-        printf("DONNEZ LE NBR DE LIGNE :\n");
-        scanf("%d", &n);
-        printf("DONNEZ LE NBR DE COLONNE :\n");
-        scanf("%d", &m);
-    }while(n<=0 || m<=0);
+    n= lireDimen("DONNER LE NOMBRE DES LIGNE :\n");
+    m=lireDimen("DONNER LE NOMBRE DES COLONNES :\n");
     //ALLOCATION DYNAMIQUE
     maze = malloc(n*sizeof(int*));
     Depl = malloc(n*sizeof(int*));
@@ -150,10 +193,13 @@ int main(){
         Depl[i]=malloc(m*sizeof(int));
     }
     //REMPLIR LA MATRICE 
-    printf("THE MAZE:(S=start, E=exit, 0=empty, 1=wall)\n");
+    printf("THE MAZE:(S=start, E=exit, 0=empty, 1=wall)");
     for(i=0; i<n; i++){
        for(j=0; j<m;  j++){
-        scanf("  %c",&ch);
+       do{ scanf("  %c",&ch);
+           if(ch!='S' && ch!='E' && ch!='0' && ch!='1'){printf("INVALIDE INPUT! TRY AGAIN\n");}
+        }while(ch!='S' && ch!='E' && ch!='0' && ch!='1');
+
         if(ch=='S'){SLigne=i;SColonne=j;maze[i][j]=0;}
         else if(ch=='E'){ELigne=i;EColonne=j;maze[i][j]=0;}
         else if(ch=='1'){maze[i][j]=1;}
@@ -167,9 +213,11 @@ int main(){
      printf("CHOISIR T'AS METHODE D'EXECUTION :\n");
      printf("1-LA PARTIE RECURSIVE \n");
      printf("2-LA PARTIE ITERATIVE \n");
+     printf("3-COMPARAISON DE TEMPS \n");
      printf("0 - QUITTER\n");
      scanf("%d", &choix);
      //EXECUTER LA METHODE 
+     if(choix==1 || choix==2){reset();}
      if(choix==1){ start = clock();
          int TIME = SolveREC(SLigne,SColonne); end = clock();
          if(TIME){
@@ -185,9 +233,10 @@ int main(){
              printf("PATH FOUND \n");}
           else{printf("PATH NOT FOUND !\n");}
           time_taken = (double)(end-start)/CLOCKS_PER_SEC;
-          printf("EXECUTION TIME: %f seconds\n", time_taken);
+          printf("EXECUTION TIME: %.9f seconds\n", time_taken);
          display();
         }
+        else if(choix==3){comparer();}
         else if(choix !=0){
         printf("VOTRE  CHOIX INVALIDE !\n");
         }
